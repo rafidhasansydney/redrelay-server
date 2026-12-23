@@ -47,8 +47,9 @@ npm run smoke:flows
 npm run ai:models
 ```
 
-Unit tests run without remote Atlas. Live smoke tests require an authorized working connection. They use synthetic accounts and clean those records up afterward; the avatar smoke test uploads a non-personal logo. The real authentication/ImgBB smoke test has passed. Full donation lifecycle, sandbox checkout and AI runtime verification must be confirmed independently. The model listing script prints identifiers, not secrets, and does not guarantee free quota.
+Unit tests run without remote Atlas. Live smoke tests require an authorized working connection. They use synthetic accounts and clean those records up afterward; the avatar smoke test uploads a non-personal logo. The real authentication/ImgBB smoke test and donation lifecycle smoke test passed. A BDT 100 SSLCOMMERZ sandbox payment was verified by the gateway, returned to the client and persisted exactly once in MongoDB. AI provider runtime and deployed callback/IPN verification remain pending. Use npm run verify:payment -- <transaction-id> <expected-BDT-amount> for read-only verification. The model listing script prints identifiers, not secrets, and does not guarantee free quota.
 
 Run npm run sync:locations to refresh the assignment geocode dataset in both repositories with the source license. Current dataset contains 64 districts and 497 listed upazilas.
 
 Client repository: https://github.com/rafidhasansydney/redrelay-client
+
