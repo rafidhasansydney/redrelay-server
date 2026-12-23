@@ -11,6 +11,7 @@ import { requestRoutes } from './modules/requests/requests.routes.js';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { fundRoutes } from './modules/funds/funds.routes.js';
 import { chatRoutes } from './modules/chat/chat.routes.js';
+import { contactRoutes } from './modules/contact/contact.routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export const app = express();
@@ -38,7 +39,9 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/funds', fundRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/contact', contactRoutes);
 app.use(notFound);
 app.use(errorHandler);
+
 
 
