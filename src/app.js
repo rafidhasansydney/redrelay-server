@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { db } from './config/database.js';
 import { auth } from './modules/auth/auth.js';
 import { userRoutes } from './modules/users/users.routes.js';
+import { uploadRoutes } from './modules/uploads/uploads.routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export const app = express();
@@ -28,5 +29,6 @@ app.get('/api/health', async (req, res) => {
   res.json({ status: 'ok', database: 'connected' });
 });
 app.use('/api/users', userRoutes);
+app.use('/api/uploads', uploadRoutes);
 app.use(notFound);
 app.use(errorHandler);

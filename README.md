@@ -18,3 +18,12 @@ Express and MongoDB backend for the RedRelay blood donation platform.
 Registration uses server-owned donor and active defaults. Roles and status are checked server-side. The JWT is short-lived and the session is rechecked instead of trusting browser-selected roles.
 
 The frontend auth connection, ImgBB upload, request management, funding and chatbot are upcoming milestones. This code needs to be tested with the configured database before deployment.
+
+## Diagnostics and tests
+Run npm run diagnose:db to test SRV lookup, verified TLS handshakes, and database ping without printing the URI or credentials. It does not change Atlas access rules or certificate validation. Run it from the ordinary user terminal if the coding sandbox has restricted network access.
+
+Run npm test for isolated Better Auth registration, login, session, token verification, profile update, role escalation protection, blocked-user protection and logout tests. The memory adapter is used only within tests; production still requires MongoDB Atlas.
+
+Run npm run sync:locations to import the assignment's Bangladesh geocode dataset from nuhil/bangladesh-geocode into both repositories, with its license. A small temporary location list is included until the full import succeeds; do not treat this as full Bangladesh coverage.
+
+POST /api/uploads/avatar accepts verified JPEG, PNG or WebP files up to 3 MB from the frontend origin. The server keeps the ImgBB key private and rate-limits upload requests. Actual ImgBB and Atlas integrations require live testing.
