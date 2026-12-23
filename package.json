@@ -15,7 +15,8 @@
     "sync:locations": "node scripts/sync-locations.js",
     "smoke:live": "node scripts/smoke-live.js",
     "smoke:flows": "node scripts/smoke-flows.js",
-    "ai:models": "node scripts/gemini-models.js"
+    "ai:models": "node scripts/gemini-models.js",
+    "verify:payment": "node scripts/verify-payment.js"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "1.7.31",
