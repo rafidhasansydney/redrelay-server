@@ -34,6 +34,9 @@ export const env = Object.freeze({
   imgbbKey: process.env.IMGBB_API_KEY?.trim() || '',
   sslStoreId: process.env.SSLCOMMERZ_STORE_ID?.trim() || '',
   sslStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD?.trim() || '',
+  geminiKey: process.env.GEMINI_API_KEY?.trim() || '',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || '',
   paymentCallbackOrigin: process.env.PAYMENT_CALLBACK_ORIGIN?.trim() ? origin('PAYMENT_CALLBACK_ORIGIN') : origin('CLIENT_ORIGIN'),
 });
+
 
