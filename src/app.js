@@ -1,0 +1,32 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { toNodeHandler } from 'better-auth/node';
+import { env } from './config/env.js';
+import { db } from './config/database.js';
+import { auth } from './modules/auth/auth.js';
+import { userRoutes } from './modules/users/users.routes.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+
+export const app = express();
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({
+  origin: env.clientOrigin,
+  credentials: true,
+  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// Auth consumes its own request body. Mount this before JSON parsing.
+app.all('/api/auth/*splat', toNodeHandler(auth));
+app.use(express.json({ limit: '128kb' }));
+
+app.get('/', (req, res) => res.json({ service: 'RedRelay API', status: 'running' }));
+app.get('/api/health', async (req, res) => {
+  await db.command({ ping: 1 });
+  res.json({ status: 'ok', database: 'connected' });
+});
+app.use('/api/users', userRoutes);
+app.use(notFound);
+app.use(errorHandler);
