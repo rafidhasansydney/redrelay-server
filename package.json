@@ -12,7 +12,8 @@
     "check": "node scripts/check.js",
     "test": "node --test",
     "diagnose:db": "node scripts/diagnose-db.js",
-    "sync:locations": "node scripts/sync-locations.js"
+    "sync:locations": "node scripts/sync-locations.js",
+    "smoke:live": "node scripts/smoke-live.js"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "1.7.31",
