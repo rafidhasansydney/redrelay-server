@@ -4,26 +4,51 @@ Express and MongoDB backend for the RedRelay blood donation platform.
 
 ## Setup
 
-1. Install Node.js 22+ and run `npm install`.
-2. Copy `.env.example` to `.env` if needed. Set a MongoDB connection URI and a unique random Better Auth secret (32+ characters). Never commit these values. MongoDB Atlas (replica set) is expected by the configured auth adapter.
-3. Set the allowed client origin and Better Auth public URL. Locally these are both `http://localhost:3000` when the client reverse-proxies API requests to the backend.
-4. Run `npm run dev`. Check `http://localhost:5000/api/health`.
+Use Node.js 22+. Install dependencies with npm install, then configure the local ignored .env using .env.example:
 
-## Initial API
+- MONGODB_URI, MONGODB_DB and a unique BETTER_AUTH_SECRET of at least 32 characters.
+- BETTER_AUTH_URL and CLIENT_ORIGIN, both http://localhost:3000 for the local reverse-proxied client.
+- IMGBB_API_KEY for avatar uploads.
+- SSLCOMMERZ_STORE_ID / SSLCOMMERZ_STORE_PASSWORD for **sandbox credentials only**. PAYMENT_CALLBACK_ORIGIN defaults to the client origin; use a public HTTPS callback origin in deployment.
+- GEMINI_API_KEY and GEMINI_MODEL for the educational assistant. Use your chosen free-tier project/model and check quota before enabling public use.
 
-- GET /api/health - database connectivity
-- /api/auth/* - Better Auth email/password registration, login, session and JWT routes
-- GET /api/users/me - current profile; requires both a signed JWT and the matching persistent session
+Never commit .env or expose provider credentials in frontend code. Keep Atlas access restricted to approved network addresses, and TLS certificate validation enabled.
 
-Registration uses server-owned donor and active defaults. Roles and status are checked server-side. The JWT is short-lived and the session is rechecked instead of trusting browser-selected roles.
+Run:
 
-The frontend auth connection, ImgBB upload, request management, funding and chatbot are upcoming milestones. This code needs to be tested with the configured database before deployment.
+```bash
+npm install
+npm start
+```
 
-## Diagnostics and tests
-Run npm run diagnose:db to test SRV lookup, verified TLS handshakes, and database ping without printing the URI or credentials. It does not change Atlas access rules or certificate validation. Run it from the ordinary user terminal if the coding sandbox has restricted network access.
+API health: http://localhost:5000/api/health
 
-Run npm test for isolated Better Auth registration, login, session, token verification, profile update, role escalation protection, blocked-user protection and logout tests. The memory adapter is used only within tests; production still requires MongoDB Atlas.
+## API modules
 
-Run npm run sync:locations to import the assignment's Bangladesh geocode dataset from nuhil/bangladesh-geocode into both repositories, with its license. A small temporary location list is included until the full import succeeds; do not treat this as full Bangladesh coverage.
+- /api/auth: Better Auth email/password registration, login, sessions and JWT
+- /api/users: protected profile, public donor search, admin-only account management
+- /api/uploads/avatar: bounded JPEG, PNG or WebP profile image upload
+- /api/requests: public pending requests, role-aware request CRUD and status transitions
+- /api/dashboard/stats: admin and volunteer statistics
+- /api/funds: authenticated sandbox checkout, verified funding history and payment status
+- /api/chat: bounded educational Gemini questions, with rate limits and privacy guidance
+- /api/contact: support message submission and admin-only inbox
 
-POST /api/uploads/avatar accepts verified JPEG, PNG or WebP files up to 3 MB from the frontend origin. The server keeps the ImgBB key private and rate-limits upload requests. Actual ImgBB and Atlas integrations require live testing.
+JWT verification also checks the matching active session; role and status are server-owned. Payment is counted only after SSLCOMMERZ validates the amount, transaction ID, currency, status and risk. No real-money endpoint is used.
+
+## Tests and diagnostics
+
+```bash
+npm test
+npm run check
+npm run diagnose:db
+npm run smoke:live
+npm run smoke:flows
+npm run ai:models
+```
+
+Unit tests run without remote Atlas. Live smoke tests require an authorized working connection. They use synthetic accounts and clean those records up afterward; the avatar smoke test uploads a non-personal logo. The real authentication/ImgBB smoke test has passed. Full donation lifecycle, sandbox checkout and AI runtime verification must be confirmed independently. The model listing script prints identifiers, not secrets, and does not guarantee free quota.
+
+Run npm run sync:locations to refresh the assignment geocode dataset in both repositories with the source license. Current dataset contains 64 districts and 497 listed upazilas.
+
+Client repository: https://github.com/rafidhasansydney/redrelay-client
