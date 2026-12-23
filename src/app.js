@@ -7,6 +7,8 @@ import { db } from './config/database.js';
 import { auth } from './modules/auth/auth.js';
 import { userRoutes } from './modules/users/users.routes.js';
 import { uploadRoutes } from './modules/uploads/uploads.routes.js';
+import { requestRoutes } from './modules/requests/requests.routes.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export const app = express();
@@ -30,5 +32,7 @@ app.get('/api/health', async (req, res) => {
 });
 app.use('/api/users', userRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/requests', requestRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);
