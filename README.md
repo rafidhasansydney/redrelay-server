@@ -47,9 +47,18 @@ npm run smoke:flows
 npm run ai:models
 ```
 
-Unit tests run without remote Atlas. Live smoke tests require an authorized working connection. They use synthetic accounts and clean those records up afterward; the avatar smoke test uploads a non-personal logo. The real authentication/ImgBB smoke test and donation lifecycle smoke test passed. A BDT 100 SSLCOMMERZ sandbox payment was verified by the gateway, returned to the client and persisted exactly once in MongoDB. AI provider runtime and deployed callback/IPN verification remain pending. Use npm run verify:payment -- <transaction-id> <expected-BDT-amount> for read-only verification. The model listing script prints identifiers, not secrets, and does not guarantee free quota.
+Unit tests run without remote Atlas. Live smoke tests require an authorized working connection. They use synthetic accounts and clean those records up afterward; the avatar smoke test uploads a non-personal logo. The real authentication/ImgBB smoke test and donation lifecycle smoke test passed. A BDT 100 SSLCOMMERZ sandbox payment was verified by the gateway, returned to the client and persisted exactly once in MongoDB. Google Gemini returned a live answer through the chatbot; deployed callback/IPN verification remains pending. Use npm run verify:payment -- <transaction-id> <expected-BDT-amount> for read-only verification. The model listing script prints identifiers, not secrets, and does not guarantee free quota.
 
 Run npm run sync:locations to refresh the assignment geocode dataset in both repositories with the source license. Current dataset contains 64 districts and 497 listed upazilas.
 
 Client repository: https://github.com/rafidhasansydney/redrelay-client
 
+
+
+## Deployment
+
+Render Web Service: Node, build npm ci, start npm start, health check /api/health. Free plans can have cold starts; the app waits for a connection and provides a retry state rather than treating an unavailable API as a logged-out user.
+
+Set NODE_ENV=production, the real HTTPS frontend origin in CLIENT_ORIGIN and BETTER_AUTH_URL, and the public HTTPS API origin in PAYMENT_CALLBACK_ORIGIN. Obtain the actual deployed origins first, then optionally run npm run prepare:deploy-env -- <actual-vercel-origin> <actual-render-origin> to generate a gitignored .env.render.local for private import. Never log or send that file. Leave PORT managed by the hosting service. Allowlist only the approved service outbound CIDRs in Atlas; never disable TLS validation.
+
+For assignment review, register a separate fictional examiner account with name RedRelay Demo Admin and email redrelay-admin@example.invalid. Choose its password privately and upload a non-personal avatar. Running npm run demo:admin -- redrelay-admin@example.invalid --confirm-demo-admin promotes only that exact active demo account. Submit demo credentials privately to the examiner, not to GitHub. The admin dashboard includes test funding totals, request statuses and seven-day creation activity based on Bangladesh midnight.
